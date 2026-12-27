@@ -9,9 +9,9 @@
 	// Markdown headings are subheadings here: the page's own h1 (name) and h2 (section titles)
 	// sit above them, so # / ## / ### render as h3 / h4 / h5, modestly sized.
 	const headingClass = {
-		1: 'mt-4 mb-2 text-base font-semibold text-neutral-900 first:mt-0 dark:text-neutral-100',
-		2: 'mt-3 mb-1.5 text-sm font-semibold text-neutral-900 first:mt-0 dark:text-neutral-100',
-		3: 'mt-3 mb-1 text-sm font-medium text-neutral-800 first:mt-0 dark:text-neutral-200'
+		1: 'mt-4 mb-2 text-base font-semibold text-fg first:mt-0',
+		2: 'mt-3 mb-1.5 text-sm font-semibold text-fg first:mt-0',
+		3: 'mt-3 mb-1 text-sm font-medium text-fg first:mt-0'
 	} as const;
 </script>
 
@@ -24,7 +24,7 @@
 				href={node.href}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="text-blue-600 hover:underline dark:text-blue-400">{@render inlines(node.children)}</a
+				class="text-link hover:underline">{@render inlines(node.children)}</a
 			>{/if}{/each}
 {/snippet}
 

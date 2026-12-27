@@ -24,18 +24,11 @@
 			/>
 		{/if}
 		<div class="min-w-0">
-			<h1 class="text-lg font-semibold text-neutral-900 sm:text-xl dark:text-neutral-100">
-				{header.name}<span class="font-normal text-neutral-400 dark:text-neutral-500"
-					>, {header.title}</span
-				>
+			<h1 class="text-lg font-semibold text-fg sm:text-xl">
+				{header.name}<span class="font-normal text-fg-muted">, {header.title}</span>
 			</h1>
-			<div
-				class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500 dark:text-neutral-400"
-			>
-				<a
-					href="mailto:{header.email}"
-					class="flex items-center gap-1 hover:text-neutral-900 dark:hover:text-neutral-200"
-				>
+			<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
+				<a href="mailto:{header.email}" class="flex items-center gap-1 hover:text-fg">
 					<Icon src={Envelope} class="h-3.5 w-3.5" />
 					{header.email}
 				</a>
@@ -51,7 +44,7 @@
 				{/if}
 				{#if header.available}
 					<span class="flex items-center gap-1.5">
-						<span class="inline-block h-2 w-2 rounded-full bg-green-500"></span>
+						<span class="inline-block h-2 w-2 rounded-full bg-success"></span>
 						<span class="text-xs">{t.available}</span>
 					</span>
 				{/if}
@@ -59,9 +52,7 @@
 		</div>
 	</div>
 
-	<div
-		class="mt-8 max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-400"
-	>
+	<div class="mt-8 max-w-3xl text-sm leading-relaxed text-fg-muted sm:text-base">
 		<Markdown blocks={header.bio} />
 	</div>
 </header>

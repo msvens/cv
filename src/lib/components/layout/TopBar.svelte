@@ -3,7 +3,7 @@
 	import type { Language } from '$lib/i18n';
 	import { setLanguage } from '$lib/language';
 	import type { SocialLink } from '$lib/social';
-	import { theme } from '$lib/stores/theme.svelte';
+	import { theme } from '$lib/stores/theme';
 	import { getTranslation } from '$lib/translations';
 
 	let { lang, links }: { lang: Language; links: SocialLink[] } = $props();

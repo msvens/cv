@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Language } from '$lib/i18n';
 import type { SocialLink } from '$lib/social';
-import { initTheme, theme } from '$lib/stores/theme.svelte';
+import { theme } from '$lib/stores/theme';
 import TopBar from './TopBar.svelte';
 
 vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(() => Promise.resolve()) }));
@@ -30,7 +30,7 @@ beforeEach(() => {
 	vi.mocked(invalidateAll).mockClear();
 	document.cookie = 'lang=; max-age=0; path=/';
 	localStorage.clear();
-	initTheme();
+	theme.init();
 });
 
 describe('TopBar', () => {
