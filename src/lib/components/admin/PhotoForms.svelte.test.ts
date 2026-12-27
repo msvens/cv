@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import PhotoForms from './PhotoForms.svelte';
@@ -13,7 +13,8 @@ const file = (bytes: number, name = 'me.jpg') =>
 describe('PhotoForms', () => {
 	it('offers a clear "Choose image…" button for a multipart upload of images', () => {
 		render(PhotoForms, { props: { photoUrl: null } });
-		const input = screen.getByLabelText('Choose image…');
+		expect(screen.getByRole('button', { name: 'Choose image…' })).toBeInTheDocument();
+		const input = screen.getByLabelText('Photo file');
 		expect(input).toHaveAttribute('type', 'file');
 		expect(input).toHaveAttribute('accept', 'image/*');
 		expect(input.closest('form')).toHaveAttribute('enctype', 'multipart/form-data');
@@ -29,7 +30,7 @@ describe('PhotoForms', () => {
 			.mockImplementation(() => {});
 		const user = userEvent.setup();
 		render(PhotoForms, { props: { photoUrl: null } });
-		await user.upload(screen.getByLabelText('Choose image…'), file(1000));
+		await user.upload(screen.getByLabelText('Photo file'), file(1000));
 		expect(submit).toHaveBeenCalledOnce();
 		expect(screen.getByText('Uploading me.jpg…')).toBeInTheDocument();
 	});
@@ -40,10 +41,7 @@ describe('PhotoForms', () => {
 			.mockImplementation(() => {});
 		const user = userEvent.setup();
 		render(PhotoForms, { props: { photoUrl: null } });
-		await user.upload(
-			screen.getByLabelText('Choose image…'),
-			file(10 * 1024 * 1024 + 1, 'huge.jpg')
-		);
+		await user.upload(screen.getByLabelText('Photo file'), file(10 * 1024 * 1024 + 1, 'huge.jpg'));
 		expect(submit).not.toHaveBeenCalled();
 		expect(screen.getByRole('alert')).toHaveTextContent('huge.jpg is larger than 10 MB');
 	});
@@ -62,5 +60,18 @@ describe('PhotoForms', () => {
 	it('leaves the URL field empty for an uploaded photo', () => {
 		render(PhotoForms, { props: { photoUrl: '/photo?v=abc' } });
 		expect(screen.getByLabelText('…or use an image URL')).toHaveValue('');
+	});
+
+	it('removes the photo only once confirmed, and says an upload is gone for good', async () => {
+		const user = userEvent.setup();
+		const { container } = render(PhotoForms, { props: { photoUrl: '/photo?v=abc' } });
+		expect(container.querySelector('form[action="?/removePhoto"]')).toBeNull();
+
+		await user.click(screen.getByRole('button', { name: 'Remove photo' }));
+		const dialog = screen.getByRole('dialog', { name: 'Remove photo?' });
+		expect(dialog).toHaveTextContent("can't be brought back");
+		const confirm = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Remove' });
+		expect(confirm.type).toBe('submit');
+		expect(confirm.form).toHaveAttribute('action', '?/removePhoto');
 	});
 });

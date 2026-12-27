@@ -1,12 +1,10 @@
 <script lang="ts">
+	import { Checkbox, Notice, TextField } from '@msvens/mellow-ui';
 	import { enhance } from '$app/forms';
 	import BilingualField from '$lib/components/admin/BilingualField.svelte';
-	import CheckboxField from '$lib/components/admin/CheckboxField.svelte';
-	import FormMessage from '$lib/components/admin/FormMessage.svelte';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
 	import PhotoForms from '$lib/components/admin/PhotoForms.svelte';
 	import SubmitButton from '$lib/components/admin/SubmitButton.svelte';
-	import TextField from '$lib/components/admin/TextField.svelte';
 
 	let { data, form } = $props();
 
@@ -25,7 +23,7 @@
 </PageHeader>
 
 {#if !p}
-	<FormMessage text="There is no profile yet (run pnpm db:seed)." />
+	<Notice tone="error">There is no profile yet (run pnpm db:seed).</Notice>
 {:else}
 	<PhotoForms
 		photoUrl={data.profile?.photoUrl ?? null}
@@ -47,12 +45,12 @@
 		}}
 	>
 		{#if form && 'errors' in form}
-			<FormMessage text="Please fix the fields marked below." />
+			<Notice tone="error" live>Please fix the fields marked below.</Notice>
 		{:else if form && 'error' in form && form.error}
-			<FormMessage text={form.error} />
+			<Notice tone="error" live>{form.error}</Notice>
 		{/if}
 
-		<TextField label="Name" name="name" value={p.name} required errors={errors.name} />
+		<TextField label="Name" name="name" value={p.name} required error={errors.name?.join(' ')} />
 		<BilingualField
 			label="Title"
 			nameEn="titleEn"
@@ -68,9 +66,9 @@
 			type="email"
 			value={p.email}
 			required
-			errors={errors.email}
+			error={errors.email?.join(' ')}
 		/>
-		<TextField label="Phone" name="phone" value={p.phone} errors={errors.phone} />
+		<TextField label="Phone" name="phone" value={p.phone} error={errors.phone?.join(' ')} />
 		<BilingualField
 			label="Location"
 			nameEn="locationEn"
@@ -88,9 +86,9 @@
 					name="github"
 					value={p.github}
 					hint="Username only. Filled from your GitHub login when empty."
-					errors={errors.github}
+					error={errors.github?.join(' ')}
 				/>
-				<CheckboxField label="Show GitHub link" name="showGithub" checked={p.showGithub} />
+				<Checkbox label="Show GitHub link" name="showGithub" checked={p.showGithub} />
 			</div>
 			<div class="space-y-2">
 				<TextField
@@ -98,13 +96,13 @@
 					name="linkedin"
 					value={p.linkedin}
 					hint="Username only: the part after linkedin.com/in/"
-					errors={errors.linkedin}
+					error={errors.linkedin?.join(' ')}
 				/>
-				<CheckboxField label="Show LinkedIn link" name="showLinkedin" checked={p.showLinkedin} />
+				<Checkbox label="Show LinkedIn link" name="showLinkedin" checked={p.showLinkedin} />
 			</div>
 		</div>
 
-		<CheckboxField label="Available for opportunities" name="available" checked={p.available} />
+		<Checkbox label="Available for opportunities" name="available" checked={p.available} />
 
 		<BilingualField
 			label="Bio (Markdown)"

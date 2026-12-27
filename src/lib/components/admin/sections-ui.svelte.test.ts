@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import DeleteButton from './DeleteButton.svelte';
 import ItemFields from './ItemFields.svelte';
 import ReorderButtons from './ReorderButtons.svelte';
@@ -11,47 +11,41 @@ vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
 describe('DeleteButton', () => {
 	const props = { action: '?/delete', id: 7, confirmText: 'Delete “Experience” and its 8 items?' };
 
-	// jsdom has no modal dialogs: open/close just toggle the `open` attribute here.
-	beforeAll(() => {
-		HTMLDialogElement.prototype.showModal = function () {
-			this.open = true;
-		};
-		HTMLDialogElement.prototype.close = function () {
-			this.open = false;
-		};
-	});
-
 	it('submits nothing until confirmed in the dialog, and says what goes with it (#21)', async () => {
 		const user = userEvent.setup();
 		const { container } = render(DeleteButton, { props });
-		const dialog = container.querySelector('dialog')!;
-		expect(dialog.open).toBe(false);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(container.querySelector('form')).toBeNull();
 
 		await user.click(screen.getByRole('button', { name: 'Delete' }));
-		expect(dialog.open).toBe(true);
-		expect(screen.getByRole('dialog', { name: 'Delete?' })).toHaveTextContent(props.confirmText);
+		const dialog = screen.getByRole('dialog', { name: 'Delete?' });
+		expect(dialog).toHaveTextContent(props.confirmText);
 		const form = dialog.querySelector('form')!;
 		expect(form).toHaveAttribute('action', '?/delete');
-		expect(form.querySelector('input[name="id"]')).toHaveValue('7');
-		const confirm = within(dialog).getByRole('button', { name: 'Delete' });
-		expect(confirm).toHaveProperty('type', 'submit');
-		expect(confirm.closest('form')).toBe(form);
+		expect(form).toHaveAttribute('method', 'POST');
+		expect(new FormData(form).get('id')).toBe('7');
+		// The button sits outside the form, tied to it by id.
+		const confirm = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Delete' });
+		expect(confirm.type).toBe('submit');
+		expect(confirm.form).toBe(form);
 	});
 
 	it('closes on Cancel', async () => {
 		const user = userEvent.setup();
-		const { container } = render(DeleteButton, { props });
+		render(DeleteButton, { props });
 		await user.click(screen.getByRole('button', { name: 'Delete' }));
 		await user.click(screen.getByRole('button', { name: 'Cancel' }));
-		expect(container.querySelector('dialog')!.open).toBe(false);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
-	it('names the trigger by its label and leaves out the id on a detail page', () => {
-		const { container } = render(DeleteButton, {
+	it('names the trigger by its label and leaves out the id on a detail page', async () => {
+		const user = userEvent.setup();
+		render(DeleteButton, {
 			props: { action: '?/delete', confirmText: 'Delete it?', label: 'Delete application' }
 		});
-		expect(screen.getByRole('button', { name: 'Delete application' })).toBeInTheDocument();
-		expect(container.querySelector('input[name="id"]')).toBeNull();
+		await user.click(screen.getByRole('button', { name: 'Delete application' }));
+		const form = screen.getByRole('dialog', { name: 'Delete application?' }).querySelector('form')!;
+		expect(new FormData(form).has('id')).toBe(false);
 	});
 });
 
@@ -62,8 +56,15 @@ describe('ReorderButtons', () => {
 		});
 		expect(container.querySelector('form')).toHaveAttribute('action', '?/move');
 		expect(container.querySelector('input[name="id"]')).toHaveValue('3');
-		expect(screen.getByRole('button', { name: 'Move up' })).toHaveAttribute('value', 'up');
-		expect(screen.getByRole('button', { name: 'Move down' })).toHaveAttribute('value', 'down');
+		const form = container.querySelector('form')!;
+		for (const [name, direction] of [
+			['Move up', 'up'],
+			['Move down', 'down']
+		]) {
+			const button = screen.getByRole<HTMLButtonElement>('button', { name });
+			expect(button.type).toBe('submit');
+			expect(new FormData(form, button).get('direction')).toBe(direction);
+		}
 	});
 
 	it('disables the moves that would go past the ends', () => {

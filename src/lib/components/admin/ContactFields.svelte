@@ -1,5 +1,5 @@
 <script lang="ts">
-	import TextField from './TextField.svelte';
+	import { TextField } from '@msvens/mellow-ui';
 
 	/** A contact's editable fields: a stored row or a failed submission both fit. */
 	interface Values {
@@ -26,7 +26,7 @@
 		id="{idPrefix}-name"
 		value={values.name}
 		required
-		errors={errors.name}
+		error={errors.name?.join(' ')}
 	/>
 	<TextField label="Role" name="role" id="{idPrefix}-role" value={values.role} />
 	<TextField
@@ -35,19 +35,8 @@
 		id="{idPrefix}-email"
 		type="email"
 		value={values.email}
-		errors={errors.email}
+		error={errors.email?.join(' ')}
 	/>
 	<TextField label="Phone" name="phone" id="{idPrefix}-phone" type="tel" value={values.phone} />
 </div>
-<div>
-	<label
-		for="{idPrefix}-note"
-		class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Note</label
-	>
-	<textarea
-		id="{idPrefix}-note"
-		name="note"
-		rows="2"
-		class="w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-		value={values.note ?? ''}></textarea>
-</div>
+<TextField label="Note" name="note" id="{idPrefix}-note" rows={2} value={values.note} />

@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { TextField } from '@msvens/mellow-ui';
 	import BilingualField from './BilingualField.svelte';
-	import TextField from './TextField.svelte';
 
 	/** An item's editable fields: a stored row or a failed submission both fit. */
 	interface Values {
@@ -59,7 +59,7 @@
 				id="{idPrefix}-startDate"
 				type="date"
 				value={v('startDate')}
-				errors={errors.startDate}
+				error={errors.startDate?.join(' ')}
 			/>
 			<TextField
 				label="End date"
@@ -68,7 +68,7 @@
 				type="date"
 				value={v('endDate')}
 				hint="Leave empty for ongoing"
-				errors={errors.endDate}
+				error={errors.endDate?.join(' ')}
 			/>
 		</div>
 		<TextField
@@ -77,7 +77,7 @@
 			id="{idPrefix}-link"
 			value={v('link')}
 			placeholder="https://…"
-			errors={errors.link}
+			error={errors.link?.join(' ')}
 		/>
 		<BilingualField
 			label="Description (Markdown)"

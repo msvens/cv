@@ -97,8 +97,7 @@
 		{ label: '1. List', title: 'Numbered list', run: () => prefix('1. ') },
 		{ label: 'Link', title: 'Link', run: () => wrap('[', '](https://)', 'link text') }
 	];
-	const toolButton =
-		'rounded px-2 py-0.5 text-xs text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100';
+	const toolButton = 'rounded px-2 py-0.5 text-xs text-fg-muted hover:bg-line hover:text-fg';
 </script>
 
 <svelte:window
@@ -107,18 +106,18 @@
 	}}
 />
 
-<div class={[expanded && 'fixed inset-0 z-70 flex flex-col bg-white p-4 dark:bg-neutral-950']}>
-	{#if label}<label for={id} class="mb-1 block text-xs text-neutral-500">{label}</label>{/if}
+<div class={[expanded && 'fixed inset-0 z-70 flex flex-col bg-surface p-4']}>
+	{#if label}<label for={id} class="mb-1 block text-xs text-fg-muted">{label}</label>{/if}
 	<div
 		class={[
-			'overflow-hidden rounded border border-neutral-300 dark:border-neutral-700',
+			'overflow-hidden rounded-(--ui-radius-field) border border-(--ui-field-border)',
 			expanded && 'flex min-h-0 flex-1 flex-col'
 		]}
 	>
 		<div
 			role="toolbar"
 			aria-label="Formatting"
-			class="flex flex-wrap items-center gap-1 border-b border-neutral-300 bg-neutral-50 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-800"
+			class="flex flex-wrap items-center gap-1 border-b border-(--ui-field-border) bg-surface-hover px-2 py-1.5"
 		>
 			{#each tools as tool (tool.label)}
 				<button type="button" class={[toolButton, tool.class]} title={tool.title} onclick={tool.run}
@@ -160,7 +159,7 @@
 				{rows}
 				onpaste={paste}
 				class={[
-					'w-full resize-y bg-white px-3 py-2 font-mono text-sm text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100',
+					'w-full resize-y bg-transparent px-3 py-2 font-mono text-sm text-fg',
 					expanded && 'h-full resize-none'
 				]}></textarea>
 			{#if showPreview}
@@ -168,7 +167,7 @@
 				     alone sets the editor's height, so showing or hiding the preview never changes it. -->
 				<div
 					class={[
-						'relative border-t border-neutral-300 bg-neutral-50/50 text-sm leading-relaxed text-neutral-700 md:border-t-0 md:border-l dark:border-neutral-700 dark:bg-neutral-900/50 dark:text-neutral-300',
+						'relative border-t border-(--ui-field-border) bg-surface-hover/50 text-sm leading-relaxed text-fg md:border-t-0 md:border-l',
 						expanded && 'overflow-auto'
 					]}
 					aria-label="Preview"
@@ -179,7 +178,7 @@
 						{#if value.trim()}
 							<Markdown blocks={preview} />
 						{:else}
-							<span class="text-neutral-400 italic">Nothing to preview</span>
+							<span class="text-fg-muted italic">Nothing to preview</span>
 						{/if}
 					</div>
 				</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Badge } from '@msvens/mellow-ui';
 	import { ChevronDown, Icon } from 'svelte-hero-icons';
 	import { page } from '$app/state';
 
@@ -19,13 +20,11 @@
 	let menu: HTMLElement | undefined = $state();
 
 	const link =
-		'block rounded px-3 py-2 text-sm transition-colors text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/50 dark:hover:text-neutral-100';
+		'block rounded-(--ui-radius-field) px-3 py-2 text-sm transition-colors text-fg-muted hover:bg-surface-hover hover:text-fg';
 	const activeLink =
-		'block rounded px-3 py-2 text-sm font-medium bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
-	const pill =
-		'ml-2 inline-block rounded-full bg-red-600 px-1.5 text-xs leading-5 font-medium text-white';
+		'block rounded-(--ui-radius-field) px-3 py-2 text-sm font-medium bg-surface-hover text-fg';
 	const signOutButton =
-		'block w-full px-3 py-2 text-left text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:hover:text-neutral-100';
+		'block w-full px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:text-fg';
 </script>
 
 <svelte:window
@@ -52,7 +51,9 @@
 <!-- How many applications need attention (deadlines); nothing when none do. -->
 {#snippet badge()}
 	{#if attentionCount > 0}
-		<span class={pill} aria-label="{attentionCount} need attention">{attentionCount}</span>
+		<Badge tone="error" variant="solid" label="{attentionCount} need attention" class="ml-2"
+			>{attentionCount}</Badge
+		>
 	{/if}
 {/snippet}
 
@@ -63,11 +64,9 @@
 {/snippet}
 
 <!-- Desktop: sidebar -->
-<aside
-	class="hidden w-48 shrink-0 border-r border-neutral-200 py-6 pr-6 md:block dark:border-neutral-800"
->
+<aside class="hidden w-48 shrink-0 border-r border-line py-6 pr-6 md:block">
 	<nav aria-label="Admin" class="space-y-1">{@render links()}</nav>
-	<div class="mt-3 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+	<div class="mt-3 border-t border-line pt-3">
 		{@render signOut()}
 	</div>
 </aside>
@@ -75,7 +74,7 @@
 <!-- Mobile: dropdown showing the current page -->
 <div class="my-3 md:hidden" bind:this={menu}>
 	<div
-		class="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
+		class="overflow-hidden rounded-(--ui-radius-box) border border-(--ui-panel-border) bg-(--ui-surface-raised)"
 	>
 		<button
 			class="flex w-full items-center justify-between px-4 py-3"
@@ -83,21 +82,19 @@
 			aria-controls="admin-menu"
 			onclick={() => (menuOpen = !menuOpen)}
 		>
-			<span class="text-sm font-medium text-neutral-700 dark:text-neutral-300"
-				>{current}{@render badge()}</span
-			>
+			<span class="text-sm font-medium text-fg">{current}{@render badge()}</span>
 			<!-- A plain string: the icon component predates Svelte 5's class arrays. -->
 			<Icon
 				src={ChevronDown}
 				class={menuOpen
-					? 'h-4 w-4 rotate-180 text-neutral-400 transition-transform'
-					: 'h-4 w-4 text-neutral-400 transition-transform'}
+					? 'h-4 w-4 rotate-180 text-fg-muted transition-transform'
+					: 'h-4 w-4 text-fg-muted transition-transform'}
 			/>
 		</button>
 		{#if menuOpen}
 			<div id="admin-menu" class="space-y-1 px-1 py-1">
 				<nav aria-label="Admin (mobile)">{@render links(() => (menuOpen = false))}</nav>
-				<div class="border-t border-neutral-200 dark:border-neutral-800">{@render signOut()}</div>
+				<div class="border-t border-line">{@render signOut()}</div>
 			</div>
 		{/if}
 	</div>
