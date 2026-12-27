@@ -47,9 +47,17 @@ and schema.
   language. All UI strings go through `$lib/translations.ts` — **except the admin pages
   (`/admin/**` behind sign-in), which are English-only** (one user). Bilingual _content_ is DB
   columns (`titleEn`/`titleSv`, …), picked by language.
-- **Styling**: Tailwind v4 via `@tailwindcss/vite`, stylesheet at `src/routes/layout.css`.
-  Class-based dark mode (`@custom-variant dark (&:where(.dark, .dark *))`). Use no dynamic class
-  strings; use explicit class maps instead. Icons come from `svelte-hero-icons`.
+- **Components come from mellow-ui** (`@msvens/mellow-ui`, a git tag in `package.json`; the owner's
+  shared library, also used by chess, mphotos and top-athletes). Check its `COMPONENTS.md` before
+  creating a UI component. What it lacks is reported to the library, not patched around here. It is
+  a `devDependency` so that `adapter-node` bundles it: Node can't load `.svelte` files.
+  - `Select` starts empty unless given a `value`; a native select picks its first option.
+  - Action messages (`{ message }`) become toasts in `FormToasts.svelte`.
+- **Styling**: Tailwind v4 via `@tailwindcss/vite`, stylesheet at `src/routes/layout.css`. The look is
+  mellow-ui's **Crisp** theme (`data-ui-theme="crisp"` in `app.html`) with its font, Geist. Use its
+  role colours (`text-fg`, `text-fg-muted`, `border-line`, `bg-surface-hover`, `text-danger-text`…),
+  never fixed greys with a `dark:` pair. Use no dynamic class strings; use explicit class maps
+  instead. Icons come from `svelte-hero-icons`.
 - **Tests**: `*.svelte.test.ts` run in jsdom (the `client` project); all other `*.test.ts` run in
   Node (the `server` project). Keep pure logic testable without rendering, e.g. the PDF document
   definition is a pure function. Test our logic, not the libraries.

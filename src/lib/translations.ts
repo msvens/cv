@@ -11,9 +11,6 @@ export interface Translations {
 		downloadPdf: string;
 		switchTo: string;
 		toggleTheme: string;
-		menu: string;
-		darkMode: string;
-		lightMode: string;
 	};
 	footer: {
 		updated: string;
@@ -52,10 +49,7 @@ const translations: Record<Language, Translations> = {
 		topBar: {
 			downloadPdf: 'PDF',
 			switchTo: 'Switch to',
-			toggleTheme: 'Toggle theme',
-			menu: 'Menu',
-			darkMode: 'Dark mode',
-			lightMode: 'Light mode'
+			toggleTheme: 'Toggle theme'
 		},
 		footer: {
 			updated: 'Updated',
@@ -91,10 +85,7 @@ const translations: Record<Language, Translations> = {
 		topBar: {
 			downloadPdf: 'PDF',
 			switchTo: 'Byt till',
-			toggleTheme: 'Växla tema',
-			menu: 'Meny',
-			darkMode: 'Mörkt läge',
-			lightMode: 'Ljust läge'
+			toggleTheme: 'Växla tema'
 		},
 		footer: {
 			updated: 'Uppdaterad',

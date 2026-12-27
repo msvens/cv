@@ -7,6 +7,7 @@ import type { SocialLink } from '$lib/social';
 import { theme } from '$lib/stores/theme';
 import TopBar from './TopBar.svelte';
 
+vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/') } }));
 vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(() => Promise.resolve()) }));
 
 const links: SocialLink[] = [
@@ -18,14 +19,6 @@ function renderTopBar(lang: Language = 'en', withLinks = links) {
 	return render(TopBar, { props: { lang, links: withLinks } });
 }
 
-/**
- * The mobile drawer: found by id, since `inert` hides it from role queries while closed.
- * Assertions read the `inert` property: Svelte sets the property, which browsers reflect to
- * the attribute but jsdom doesn't. (SSR emits the attribute directly.)
- */
-const drawer = () => document.getElementById('mobile-menu')!;
-const menuButton = () => screen.getByRole('button', { name: /^(menu|meny)$/i });
-
 beforeEach(() => {
 	vi.mocked(invalidateAll).mockClear();
 	document.cookie = 'lang=; max-age=0; path=/';
@@ -36,10 +29,7 @@ beforeEach(() => {
 describe('TopBar', () => {
 	it('links the brand home', () => {
 		renderTopBar();
-		// Desktop and mobile rows are both in the DOM; breakpoint classes pick one.
-		for (const brand of screen.getAllByRole('link', { name: 'MS' })) {
-			expect(brand).toHaveAttribute('href', '/');
-		}
+		expect(screen.getByRole('link', { name: 'MS' })).toHaveAttribute('href', '/');
 	});
 
 	it('opens the social links in a new tab', () => {
@@ -53,6 +43,11 @@ describe('TopBar', () => {
 		}
 	});
 
+	it('keeps the links in the bar on phones, without a menu', () => {
+		renderTopBar();
+		expect(screen.queryByRole('button', { name: /menu/i })).not.toBeInTheDocument();
+	});
+
 	it('renders no social links when the profile has none', () => {
 		renderTopBar('en', []);
 		expect(screen.queryByRole('link', { name: /github|linkedin/i })).not.toBeInTheDocument();
@@ -60,10 +55,7 @@ describe('TopBar', () => {
 
 	it('points the PDF download at the current language', () => {
 		renderTopBar('sv');
-		expect(screen.getAllByRole('link', { name: /pdf/i })[0]).toHaveAttribute(
-			'href',
-			'/api/pdf?lang=sv'
-		);
+		expect(screen.getByRole('link', { name: 'PDF' })).toHaveAttribute('href', '/api/pdf?lang=sv');
 	});
 
 	it('switches to Swedish from the English UI', async () => {
@@ -78,7 +70,6 @@ describe('TopBar', () => {
 		renderTopBar('sv');
 		expect(screen.getByRole('button', { name: 'Byt till English' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Växla tema' })).toBeInTheDocument();
-		expect(menuButton()).toHaveAccessibleName('Meny');
 	});
 
 	it('toggles the theme', async () => {
@@ -86,43 +77,5 @@ describe('TopBar', () => {
 		renderTopBar();
 		await user.click(screen.getByRole('button', { name: 'Toggle theme' }));
 		expect(theme.current).toBe('dark');
-	});
-});
-
-describe('TopBar mobile drawer', () => {
-	it('starts closed and unreachable, and opens from the menu button', async () => {
-		const user = userEvent.setup();
-		renderTopBar();
-		expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
-		expect(drawer().inert).toBe(true);
-
-		await user.click(menuButton());
-		expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
-		expect(drawer().inert).toBe(false);
-	});
-
-	it('closes on Escape', async () => {
-		const user = userEvent.setup();
-		renderTopBar();
-		await user.click(menuButton());
-		await user.keyboard('{Escape}');
-		expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
-	});
-
-	it('closes when the overlay is clicked', async () => {
-		const user = userEvent.setup();
-		const { container } = renderTopBar();
-		await user.click(menuButton());
-		await user.click(container.querySelector('[aria-hidden="true"].fixed')!);
-		expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
-	});
-
-	it('closes after an action in the drawer', async () => {
-		const user = userEvent.setup();
-		renderTopBar();
-		await user.click(menuButton());
-		await user.click(screen.getByRole('button', { name: /dark mode/i }));
-		expect(theme.current).toBe('dark');
-		expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
 	});
 });
