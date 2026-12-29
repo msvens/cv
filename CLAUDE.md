@@ -56,7 +56,9 @@ and schema.
 - **Styling**: Tailwind v4 via `@tailwindcss/vite`, stylesheet at `src/routes/layout.css`. The look is
   mellow-ui's **Crisp** theme (`data-ui-theme="crisp"` in `app.html`) with its font, Geist. Use its
   role colours (`text-fg`, `text-fg-muted`, `border-line`, `bg-surface-hover`, `text-danger-text`…),
-  never fixed greys with a `dark:` pair. Use no dynamic class strings; use explicit class maps
+  never fixed greys with a `dark:` pair, and its theme classes for corners, shadows and fonts
+  (`rounded-field`, `rounded-box`, `shadow-menu`, `font-ui-mono`…). Where something should look the
+  same in every theme, say why in a comment. Use no dynamic class strings; use explicit class maps
   instead. Icons come from `svelte-hero-icons`.
 - **Tests**: `*.svelte.test.ts` run in jsdom (the `client` project); all other `*.test.ts` run in
   Node (the `server` project). Keep pure logic testable without rendering, e.g. the PDF document

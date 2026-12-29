@@ -20,9 +20,8 @@
 	let menu: HTMLElement | undefined = $state();
 
 	const link =
-		'block rounded-(--ui-radius-field) px-3 py-2 text-sm transition-colors text-fg-muted hover:bg-surface-hover hover:text-fg';
-	const activeLink =
-		'block rounded-(--ui-radius-field) px-3 py-2 text-sm font-medium bg-surface-hover text-fg';
+		'block rounded-field px-3 py-2 text-sm transition-colors text-fg-muted hover:bg-surface-hover hover:text-fg';
+	const activeLink = 'block rounded-field px-3 py-2 text-sm font-medium bg-surface-hover text-fg';
 	const signOutButton =
 		'block w-full px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:text-fg';
 </script>
@@ -73,9 +72,7 @@
 
 <!-- Mobile: dropdown showing the current page -->
 <div class="my-3 md:hidden" bind:this={menu}>
-	<div
-		class="overflow-hidden rounded-(--ui-radius-box) border border-(--ui-panel-border) bg-(--ui-surface-raised)"
-	>
+	<div class="overflow-hidden rounded-box border border-panel bg-surface-raised">
 		<button
 			class="flex w-full items-center justify-between px-4 py-3"
 			aria-expanded={menuOpen}

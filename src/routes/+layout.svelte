@@ -28,7 +28,7 @@
 	{/if}
 </svelte:head>
 
-<div class="flex min-h-screen flex-col font-sans">
+<div class="flex min-h-screen flex-col">
 	<TopBar lang={data.lang} {links} />
 	<AttentionNotice attention={data.attention} lang={data.lang} />
 	<div class="flex-1">

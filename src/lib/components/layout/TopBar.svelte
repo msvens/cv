@@ -27,6 +27,7 @@
 	contentClass="max-w-4xl px-6"
 	class="no-print"
 >
+	<!-- A logo, so its font is fixed: the same in every theme. -->
 	{#snippet brand()}<span class="font-mono text-sm font-bold">MS</span>{/snippet}
 	{#snippet actions()}
 		<IconButton
