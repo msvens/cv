@@ -1,15 +1,13 @@
 <script lang="ts">
+	import { Button, Card, Checkbox, Notice, Select, TextField } from '@msvens/mellow-ui';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { enhance } from '$app/forms';
 	import BilingualField from '$lib/components/admin/BilingualField.svelte';
-	import CheckboxField from '$lib/components/admin/CheckboxField.svelte';
 	import DeleteButton from '$lib/components/admin/DeleteButton.svelte';
-	import FormMessage from '$lib/components/admin/FormMessage.svelte';
 	import ItemFields from '$lib/components/admin/ItemFields.svelte';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
 	import ReorderButtons from '$lib/components/admin/ReorderButtons.svelte';
 	import SubmitButton from '$lib/components/admin/SubmitButton.svelte';
-	import TextField from '$lib/components/admin/TextField.svelte';
 
 	let { data, form } = $props();
 
@@ -51,10 +49,10 @@
 		`${section.slug} · ${section.displayType}${!section.visible ? ' · hidden' : ''}${!section.showInPdf ? ' · not in PDF' : ''}`
 	);
 	const itemsText = (n: number) => (n === 1 ? '1 item' : `${n} items`);
-	const select =
-		'w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100';
-	const quiet = 'text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100';
-	const box = 'space-y-4 rounded border border-neutral-200 p-4 dark:border-neutral-800';
+	const DISPLAY_TYPES = [
+		{ value: 'entries', label: 'Entries (full items)' },
+		{ value: 'chips', label: 'Chips (tags)' }
+	];
 </script>
 
 <div class="space-y-8">
@@ -65,7 +63,7 @@
 	>
 		{#snippet actions()}
 			{#if !sectionFormOpen}
-				<button class={quiet} onclick={() => (editingSection = true)}>Edit section</button>
+				<Button variant="text" compact onclick={() => (editingSection = true)}>Edit section</Button>
 			{/if}
 			<DeleteButton
 				action="?/delete"
@@ -78,92 +76,85 @@
 	</PageHeader>
 
 	{#if form && 'error' in form && form.error}
-		<FormMessage text={form.error} />
+		<Notice tone="error" live>{form.error}</Notice>
 	{/if}
 
 	{#if sectionFormOpen}
-		<form method="POST" action="?/update" class={box} use:enhance={closeOnSuccess}>
-			<h2 class="font-medium text-neutral-900 dark:text-neutral-100">Edit section</h2>
-			<TextField
-				label="Slug"
-				name="slug"
-				value={sectionValues.slug}
-				required
-				errors={errors.slug}
-			/>
-			<BilingualField
-				label="Label"
-				nameEn="labelEn"
-				nameSv="labelSv"
-				valueEn={sectionValues.labelEn}
-				valueSv={sectionValues.labelSv}
-				errorsEn={errors.labelEn}
-				errorsSv={errors.labelSv}
-			/>
-			<div>
-				<label
-					for="displayType"
-					class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
-					>Display type</label
-				>
-				<select
-					id="displayType"
+		<Card>
+			<form method="POST" action="?/update" class="space-y-4" use:enhance={closeOnSuccess}>
+				<h2 class="font-medium text-fg">Edit section</h2>
+				<TextField
+					label="Slug"
+					name="slug"
+					value={sectionValues.slug}
+					required
+					error={errors.slug?.join(' ')}
+				/>
+				<BilingualField
+					label="Label"
+					nameEn="labelEn"
+					nameSv="labelSv"
+					valueEn={sectionValues.labelEn}
+					valueSv={sectionValues.labelSv}
+					errorsEn={errors.labelEn}
+					errorsSv={errors.labelSv}
+				/>
+				<Select
+					label="Display type"
 					name="displayType"
-					class={select}
+					options={DISPLAY_TYPES}
 					value={sectionValues.displayType}
-				>
-					<option value="entries">Entries (full items)</option>
-					<option value="chips">Chips (tags)</option>
-				</select>
-			</div>
-			<div class="space-y-2">
-				<CheckboxField label="Visible on website" name="visible" checked={sectionValues.visible} />
-				<CheckboxField label="Include in PDF" name="showInPdf" checked={sectionValues.showInPdf} />
-			</div>
-			<div class="flex gap-2">
-				<SubmitButton {pending} />
-				<button type="button" class={quiet} onclick={() => (editingSection = false)}>Cancel</button>
-			</div>
-		</form>
+				/>
+				<div class="space-y-2">
+					<Checkbox label="Visible on website" name="visible" checked={sectionValues.visible} />
+					<Checkbox label="Include in PDF" name="showInPdf" checked={sectionValues.showInPdf} />
+				</div>
+				<div class="flex gap-2">
+					<SubmitButton {pending} />
+					<Button variant="text" onclick={() => (editingSection = false)}>Cancel</Button>
+				</div>
+			</form>
+		</Card>
 	{/if}
 
 	<section class="space-y-4">
-		<h2 class="text-lg font-medium text-neutral-900 dark:text-neutral-100">
+		<h2 class="text-lg font-medium text-fg">
 			Items ({data.items.length})
 		</h2>
 		<ul class="space-y-2">
 			{#each data.items as item, i (item.id)}
 				<li>
 					{#if editingItem === item.id || target === String(item.id)}
-						<form method="POST" action="?/updateItem" class={box} use:enhance={closeOnSuccess}>
-							<input type="hidden" name="id" value={item.id} />
-							<ItemFields
-								{chips}
-								idPrefix="item-{item.id}"
-								values={target === String(item.id) && failedItem ? failedItem : item}
-								errors={target === String(item.id) ? errors : {}}
-							/>
-							<div class="flex gap-2">
-								<SubmitButton {pending} />
-								<button type="button" class={quiet} onclick={() => (editingItem = null)}
-									>Cancel</button
-								>
-							</div>
-						</form>
+						<Card>
+							<form
+								method="POST"
+								action="?/updateItem"
+								class="space-y-4"
+								use:enhance={closeOnSuccess}
+							>
+								<input type="hidden" name="id" value={item.id} />
+								<ItemFields
+									{chips}
+									idPrefix="item-{item.id}"
+									values={target === String(item.id) && failedItem ? failedItem : item}
+									errors={target === String(item.id) ? errors : {}}
+								/>
+								<div class="flex gap-2">
+									<SubmitButton {pending} />
+									<Button variant="text" onclick={() => (editingItem = null)}>Cancel</Button>
+								</div>
+							</form>
+						</Card>
 					{:else}
-						<div
-							class="flex items-center gap-3 rounded border border-neutral-200 p-3 dark:border-neutral-800"
-						>
+						<Card class="flex items-center gap-3 p-3">
 							<div class="min-w-0 flex-1">
-								<span class="text-sm font-medium text-neutral-900 dark:text-neutral-100"
-									>{item.titleEn}</span
-								>
-								{#if item.subtitleEn}<span class="ml-2 text-xs text-neutral-500"
+								<span class="text-sm font-medium text-fg">{item.titleEn}</span>
+								{#if item.subtitleEn}<span class="ml-2 text-xs text-fg-muted"
 										>{item.subtitleEn}</span
 									>{/if}
 							</div>
 							<div class="flex shrink-0 items-center gap-3">
-								<button class={quiet} onclick={() => (editingItem = item.id)}>Edit</button>
+								<Button variant="text" compact onclick={() => (editingItem = item.id)}>Edit</Button>
 								<DeleteButton
 									action="?/deleteItem"
 									id={item.id}
@@ -176,31 +167,30 @@
 								isFirst={i === 0}
 								isLast={i === data.items.length - 1}
 							/>
-						</div>
+						</Card>
 					{/if}
 				</li>
 			{/each}
 		</ul>
 
 		{#if addingItem || target === 'new-item'}
-			<form method="POST" action="?/createItem" class={box} use:enhance={closeOnSuccess}>
-				<h3 class="font-medium text-neutral-900 dark:text-neutral-100">New item</h3>
-				<ItemFields
-					{chips}
-					idPrefix="new-item"
-					values={target === 'new-item' && failedItem ? failedItem : {}}
-					errors={target === 'new-item' ? errors : {}}
-				/>
-				<div class="flex gap-2">
-					<SubmitButton {pending} label="Add" />
-					<button type="button" class={quiet} onclick={() => (addingItem = false)}>Cancel</button>
-				</div>
-			</form>
+			<Card>
+				<form method="POST" action="?/createItem" class="space-y-4" use:enhance={closeOnSuccess}>
+					<h3 class="font-medium text-fg">New item</h3>
+					<ItemFields
+						{chips}
+						idPrefix="new-item"
+						values={target === 'new-item' && failedItem ? failedItem : {}}
+						errors={target === 'new-item' ? errors : {}}
+					/>
+					<div class="flex gap-2">
+						<SubmitButton {pending} label="Add" />
+						<Button variant="text" onclick={() => (addingItem = false)}>Cancel</Button>
+					</div>
+				</form>
+			</Card>
 		{:else}
-			<button
-				class="rounded border border-neutral-300 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-				onclick={() => (addingItem = true)}>+ New item</button
-			>
+			<Button variant="outlined" onclick={() => (addingItem = true)}>+ New item</Button>
 		{/if}
 	</section>
 </div>

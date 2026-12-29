@@ -1,13 +1,11 @@
 <script lang="ts">
+	import { Badge } from '@msvens/mellow-ui';
+
 	let { chips }: { chips: string[] } = $props();
 </script>
 
 <div class="flex flex-wrap gap-2">
 	{#each chips as chip, i (i)}
-		<span
-			class="rounded-sm border border-neutral-300 px-3 py-1 text-sm text-neutral-700 dark:border-neutral-700 dark:text-neutral-300"
-		>
-			{chip}
-		</span>
+		<Badge variant="outlined" class="px-3 py-1 text-sm font-normal">{chip}</Badge>
 	{/each}
 </div>

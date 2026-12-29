@@ -12,7 +12,8 @@ Node. It replaces an earlier Next.js version,
 ## Stack
 
 - **Framework:** SvelteKit 2 + Svelte 5 (runes), TypeScript, `adapter-node`
-- **Styling:** Tailwind CSS v4
+- **UI:** Tailwind CSS v4 and [mellow-ui](https://github.com/msvens/mellow-ui), our shared component
+  library, with its Crisp theme
 - **Database:** Postgres + Drizzle ORM (postgres.js)
 - **Auth:** [Better Auth](https://www.better-auth.com) with GitHub OAuth, one admin user, stateless
   sessions (an encrypted cookie; no auth tables)

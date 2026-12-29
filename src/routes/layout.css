@@ -1,25 +1,16 @@
 @import 'tailwindcss';
+@import '@msvens/mellow-ui/theme.css';
+@import '@msvens/mellow-ui/themes/crisp.css';
 
-/* Faithful to the Next app: body text uses Tailwind's default system sans (Geist Sans was
-   loaded there but never applied); only the mono face is Geist. */
+/* Colours, corners, the `dark` variant and color-scheme come from mellow-ui's Crisp theme, named on
+   <html> in app.html. Its fonts are loaded in the root layout; Tailwind's names point at them here. */
 @theme {
+	--font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'Geist Mono Variable', ui-monospace, monospace;
-	--color-accent: #16a34a;
-}
-
-/* Class-based dark mode, toggled by theme.svelte.ts (Tailwind v4's documented form). */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Native UI (scrollbars, form controls) follows the theme too. */
-:root {
-	color-scheme: light;
-}
-:root.dark {
-	color-scheme: dark;
 }
 
 body {
-	@apply bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+	@apply bg-surface text-fg antialiased;
 }
 
 button {
@@ -34,7 +25,14 @@ button:disabled {
 	.no-print {
 		display: none !important;
 	}
-	body {
-		@apply bg-white text-black;
+
+	/* On paper the text is always dark: browsers leave out the dark background, not the light text. */
+	:root.dark {
+		color-scheme: light;
+		--ui-surface: var(--color-white);
+		--ui-fg: var(--color-stone-950);
+		--ui-fg-muted: var(--color-stone-500);
+		--ui-line: var(--color-stone-200);
+		--ui-link: var(--color-blue-600);
 	}
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import AdminNav from '$lib/components/admin/AdminNav.svelte';
-	import Toast from '$lib/components/admin/Toast.svelte';
+	import FormToasts from '$lib/components/admin/FormToasts.svelte';
 
 	let { data, children } = $props();
 </script>
@@ -14,4 +14,4 @@
 	<div class="min-w-0 flex-1 py-6 md:py-6">{@render children()}</div>
 </div>
 
-<Toast />
+<FormToasts />

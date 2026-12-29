@@ -24,10 +24,10 @@ describe('AdminNav', () => {
 
 	it('shows how many applications need attention, and nothing when none do', () => {
 		const { unmount } = render(AdminNav, { attentionCount: 2 });
-		expect(screen.getAllByLabelText('2 need attention').length).toBeGreaterThan(0);
+		expect(screen.getAllByText('2 need attention').length).toBeGreaterThan(0);
 		unmount();
 		render(AdminNav, { attentionCount: 0 });
-		expect(screen.queryByLabelText(/need attention/)).toBeNull();
+		expect(screen.queryByText(/need attention/)).toBeNull();
 	});
 
 	it('links to the settings', () => {

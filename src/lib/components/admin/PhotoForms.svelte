@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Button, Card, ConfirmDialog, Notice, TextField } from '@msvens/mellow-ui';
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import { enhance } from '$app/forms';
-	import FormMessage from './FormMessage.svelte';
 	import SubmitButton from './SubmitButton.svelte';
 
 	// The profile photo: upload one (stored and resized by the server), or link an existing image
@@ -17,6 +17,7 @@
 
 	const uploaded = $derived(photoUrl?.startsWith('/photo?') ?? false);
 	let pending = $state(false);
+	let confirmRemove = $state(false);
 
 	// Choosing a file (OK in the file dialog) uploads it at once — that is the decision to
 	// replace the photo. Only a file over the limit is stopped here, before anything is sent.
@@ -41,26 +42,17 @@
 	const busy: SubmitFunction = () => {
 		pending = true;
 		return async ({ result, update }) => {
-			await update();
+			await update({ reset: false });
 			pending = false;
 			uploading = null;
 			if (result.type === 'success' && fileInput) fileInput.value = '';
 		};
 	};
-
-	const input =
-		'w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100';
-	const chooseButton =
-		'inline-block cursor-pointer rounded border border-neutral-300 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800';
-	const hint = 'mt-1 text-xs text-neutral-500';
 </script>
 
-<section
-	class="mb-8 max-w-3xl space-y-4 rounded border border-neutral-200 p-4 dark:border-neutral-800"
-	aria-labelledby="photo-heading"
->
-	<h2 id="photo-heading" class="font-medium text-neutral-900 dark:text-neutral-100">Photo</h2>
-	{#if error}<FormMessage text={error} />{/if}
+<Card as="section" class="mb-8 max-w-3xl space-y-4" aria-labelledby="photo-heading">
+	<h2 id="photo-heading" class="font-medium text-fg">Photo</h2>
+	{#if error}<Notice tone="error" live>{error}</Notice>{/if}
 
 	<div class="flex items-center gap-4">
 		{#if photoUrl}
@@ -71,14 +63,15 @@
 				class="h-24 w-24 rounded-full object-cover"
 			/>
 		{:else}
-			<p class="text-sm text-neutral-500">No photo</p>
+			<p class="text-sm text-fg-muted">No photo</p>
 		{/if}
 		{#if photoUrl}
-			<form method="POST" action="?/removePhoto" use:enhance={busy}>
-				<button disabled={pending} class="text-sm text-red-500 hover:text-red-700"
-					>Remove photo</button
-				>
-			</form>
+			<Button
+				variant="outlined"
+				color="error"
+				disabled={pending}
+				onclick={() => (confirmRemove = true)}>Remove photo</Button
+			>
 		{/if}
 	</div>
 
@@ -90,50 +83,52 @@
 		class="space-y-2"
 		use:enhance={busy}
 	>
-		<!-- The native input stays (keyboard-focusable, submitted with the form) but hidden; its
-		     label is the visible button. Not `disabled` while uploading: a disabled input is left
-		     out of the submitted form — the label is blocked instead. -->
+		<!-- Not `disabled` while uploading: a disabled input is left out of the submitted form. The
+		     button is disabled instead. -->
 		<input
 			bind:this={fileInput}
-			id="photo"
 			name="photo"
 			type="file"
 			accept="image/*"
-			class="peer sr-only"
+			aria-label="Photo file"
+			class="hidden"
 			onchange={onChoose}
 		/>
-		<label
-			for="photo"
-			aria-disabled={pending}
-			class={[
-				chooseButton,
-				'peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-400',
-				pending && 'pointer-events-none opacity-50'
-			]}>{uploading ? `Uploading ${uploading}…` : 'Choose image…'}</label
-		>
+		<Button variant="outlined" disabled={pending} onclick={() => fileInput?.click()}>
+			{uploading ? `Uploading ${uploading}…` : 'Choose image…'}
+		</Button>
 		{#if tooLarge}
-			<FormMessage text="{tooLarge} is larger than 10 MB. Choose a smaller image." />
+			<Notice tone="error" live>{tooLarge} is larger than 10 MB. Choose a smaller image.</Notice>
 		{/if}
-		<p class={hint}>
+		<p class="mt-1 text-xs text-fg-muted">
 			Any image up to 10 MB; choosing one replaces the current photo. It is scaled to 256×256 and
 			cropped to a square.
 		</p>
 	</form>
 
-	<form method="POST" action="?/setPhotoUrl" class="space-y-1" use:enhance={busy}>
-		<label for="photoUrl" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300"
-			>…or use an image URL</label
+	<form method="POST" action="?/setPhotoUrl" use:enhance={busy}>
+		<TextField
+			label="…or use an image URL"
+			name="photoUrl"
+			placeholder="https://…"
+			hint="https only, shown as-is (not resized), so link a small image (≈256 px)."
+			value={urlValue ?? (uploaded ? '' : (photoUrl ?? ''))}
 		>
-		<div class="flex flex-wrap items-center gap-2">
-			<input
-				id="photoUrl"
-				name="photoUrl"
-				placeholder="https://…"
-				value={urlValue ?? (uploaded ? '' : (photoUrl ?? ''))}
-				class={['min-w-0 flex-1', input]}
-			/>
-			<SubmitButton {pending} label="Use URL" />
-		</div>
-		<p class={hint}>https only, shown as-is (not resized), so link a small image (≈256 px).</p>
+			{#snippet action()}<SubmitButton {pending} label="Use URL" />{/snippet}
+		</TextField>
 	</form>
-</section>
+</Card>
+
+<ConfirmDialog
+	bind:open={confirmRemove}
+	title="Remove photo?"
+	confirmLabel="Remove"
+	busyLabel="Removing…"
+	color="error"
+	action="?/removePhoto"
+	{enhance}
+>
+	{uploaded
+		? "The uploaded photo is deleted and can't be brought back."
+		: 'The link to the image is removed. The image itself is not touched.'}
+</ConfirmDialog>

@@ -28,13 +28,9 @@
 </script>
 
 {#if attention && attention.count > 0 && !inAdmin}
-	<div
-		class="no-print border-b border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30"
-	>
+	<div class="no-print border-b border-warning-line/40 bg-warning-line/10">
 		<div class="mx-auto max-w-4xl px-6 py-2 text-sm">
-			<a {href} class="font-medium text-amber-800 hover:underline dark:text-amber-300"
-				>{text} &rarr;</a
-			>
+			<a {href} class="font-medium text-warning-text hover:underline">{text} &rarr;</a>
 		</div>
 	</div>
 {/if}

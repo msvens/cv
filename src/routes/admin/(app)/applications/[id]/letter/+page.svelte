@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Card, Checkbox, Link, Notice, Select } from '@msvens/mellow-ui';
 	import { enhance } from '$app/forms';
 	import DeleteButton from '$lib/components/admin/DeleteButton.svelte';
-	import FormMessage from '$lib/components/admin/FormMessage.svelte';
 	import MarkdownEditor from '$lib/components/admin/MarkdownEditor.svelte';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
 	import SubmitButton from '$lib/components/admin/SubmitButton.svelte';
@@ -30,11 +30,20 @@
 	let saving = $state(false);
 	let copying = $state(false);
 
-	const box = 'max-w-3xl space-y-4 rounded border border-neutral-200 p-4 dark:border-neutral-800';
-	const heading = 'font-medium text-neutral-900 dark:text-neutral-100';
-	const field =
-		'rounded border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100';
-	const option = 'flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300';
+	const heading = 'font-medium text-fg';
+	const sourceOptions = $derived(
+		data.sources.map((source) => ({
+			value: source.applicationId,
+			label: `${source.company} · ${source.role} (${languageName(source.language)}, ${formatDay(source.updatedAt)})`
+		}))
+	);
+	const recipientOptions = $derived([
+		{ value: '', label: 'The company only' },
+		...data.contacts.map((contact) => ({
+			value: String(contact.id),
+			label: contact.role ? `${contact.name} · ${contact.role}` : contact.name
+		}))
+	]);
 </script>
 
 <PageHeader
@@ -44,16 +53,11 @@
 >
 	{#snippet actions()}
 		{#if data.letter}
-			<a
-				href="{appHref}/letter.pdf"
-				target="_blank"
-				class="text-sm text-neutral-600 underline hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
-				>View PDF</a
-			>
+			<Link href="{appHref}/letter.pdf" target="_blank" class="text-sm">View PDF</Link>
 		{/if}
 		<SubmitButton form="letter" pending={saving} />
 		{#if data.letter}
-			<span class="h-6 w-px bg-neutral-200 dark:bg-neutral-800" aria-hidden="true"></span>
+			<span class="h-6 w-px bg-line" aria-hidden="true"></span>
 			<DeleteButton action="?/delete" label="Delete letter" confirmText="Delete this letter?" />
 		{/if}
 	{/snippet}
@@ -61,106 +65,92 @@
 
 <div class="space-y-8">
 	{#if form && 'error' in form && form.error}
-		<FormMessage text={form.error} />
+		<Notice tone="error" live>{form.error}</Notice>
 	{/if}
 
 	{#if data.letter}
-		<p class="text-sm text-neutral-500">
+		<p class="text-sm text-fg-muted">
 			Saved {formatDay(data.letter.updatedAt)}. The PDF shows the saved letter: save first to see
 			your changes in it.
 		</p>
 	{:else if data.sources.length > 0}
+		<Card class="max-w-3xl">
+			<form
+				method="POST"
+				action="?/copy"
+				class="space-y-4"
+				use:enhance={() => {
+					copying = true;
+					return async ({ update }) => {
+						await update();
+						copying = false;
+					};
+				}}
+			>
+				<h2 class={heading}>Start from an earlier letter</h2>
+				<div class="flex flex-wrap items-center gap-2">
+					<!-- Preselected: unlike a native select, this one starts empty. -->
+					<Select
+						aria-label="Earlier letter"
+						name="from"
+						options={sourceOptions}
+						value={data.sources[0].applicationId}
+						class="min-w-0 flex-1"
+					/>
+					<SubmitButton pending={copying} label="Copy" />
+				</div>
+				<p class="text-sm text-fg-muted">Copies the text; edit freely afterwards.</p>
+			</form>
+		</Card>
+	{/if}
+
+	<Card class="max-w-3xl">
 		<form
+			id="letter"
 			method="POST"
-			action="?/copy"
-			class={box}
+			action="?/save"
+			class="space-y-4"
 			use:enhance={() => {
-				copying = true;
+				saving = true;
 				return async ({ update }) => {
-					await update();
-					copying = false;
+					await update({ reset: false });
+					saving = false;
 				};
 			}}
 		>
-			<h2 class={heading}>Start from an earlier letter</h2>
-			<div class="flex flex-wrap items-center gap-2">
-				<label for="from" class="sr-only">Earlier letter</label>
-				<select id="from" name="from" class={field}>
-					{#each data.sources as source (source.applicationId)}
-						<option value={source.applicationId}>
-							{source.company} · {source.role} ({languageName(source.language)},
-							{formatDay(source.updatedAt)})
-						</option>
-					{/each}
-				</select>
-				<SubmitButton pending={copying} label="Copy" />
-			</div>
-			<p class="text-sm text-neutral-500">Copies the text; edit freely afterwards.</p>
-		</form>
-	{/if}
+			<p class="text-sm text-fg-muted">
+				Written in {languageName(a.language)}, the application's language (set in
+				<Link href={appHref}>its details</Link>).
+			</p>
 
-	<form
-		id="letter"
-		method="POST"
-		action="?/save"
-		class={box}
-		use:enhance={() => {
-			saving = true;
-			return async ({ update }) => {
-				await update({ reset: false });
-				saving = false;
-			};
-		}}
-	>
-		<p class="text-sm text-neutral-600 dark:text-neutral-400">
-			Written in {languageName(a.language)}, the application's language (set in
-			<a class="underline" href="/admin/applications/{a.id}">its details</a>).
-		</p>
+			<MarkdownEditor name="body" value={v.body} rows={18} label="Letter (Markdown)" />
 
-		<MarkdownEditor name="body" value={v.body} rows={18} label="Letter (Markdown)" />
-
-		<fieldset class="space-y-2">
-			<legend class="mb-1 text-sm font-medium text-neutral-700 dark:text-neutral-300"
-				>In the PDF</legend
-			>
-			<label class={option}>
-				<input type="checkbox" name="includeContact" checked={v.includeContact} class="rounded" />
-				My name and contact details at the top
-			</label>
-			<label class={option}>
-				<input
-					type="checkbox"
+			<fieldset class="space-y-2">
+				<legend class="mb-1 text-sm font-medium text-fg">In the PDF</legend>
+				<Checkbox
+					name="includeContact"
+					checked={v.includeContact}
+					label="My name and contact details at the top"
+				/>
+				<Checkbox
 					name="includeRecipient"
 					bind:checked={includeRecipient}
-					class="rounded"
+					label="A recipient: {a.company}"
 				/>
-				A recipient: {a.company}
-			</label>
-			{#if includeRecipient}
-				<div class="pl-6">
-					<label for="recipient" class="sr-only">Recipient contact</label>
-					<select
-						id="recipient"
+				{#if includeRecipient}
+					<Select
+						aria-label="Recipient contact"
 						name="recipientContactId"
-						value={v.recipientContactId ?? ''}
-						class={field}
-					>
-						<option value="">The company only</option>
-						{#each data.contacts as contact (contact.id)}
-							<option value={contact.id}
-								>{contact.name}{contact.role ? ` · ${contact.role}` : ''}</option
-							>
-						{/each}
-					</select>
-				</div>
-			{:else if v.recipientContactId}
-				<!-- Kept while the recipient is off, so ticking it again restores the choice. -->
-				<input type="hidden" name="recipientContactId" value={v.recipientContactId} />
-			{/if}
-			<label class={option}>
-				<input type="checkbox" name="attachCv" checked={v.attachCv} class="rounded" />
-				My CV after the letter
-			</label>
-		</fieldset>
-	</form>
+						options={recipientOptions}
+						value={String(v.recipientContactId ?? '')}
+						class="ml-6 w-72 max-w-[calc(100%-1.5rem)]"
+					/>
+				{:else if v.recipientContactId}
+					<!-- Kept while the recipient is off, so ticking it again restores the choice. -->
+					<input type="hidden" name="recipientContactId" value={v.recipientContactId} />
+				{/if}
+				<Checkbox name="attachCv" checked={v.attachCv} label="My CV after the letter" />
+			</fieldset>
+		</form>
+	</Card>
 </div>

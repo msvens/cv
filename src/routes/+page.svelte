@@ -26,6 +26,6 @@
 	</main>
 {:else}
 	<main class="flex min-h-screen items-center justify-center">
-		<p class="text-neutral-500">{getTranslation(data.lang).resume.empty}</p>
+		<p class="text-fg-muted">{getTranslation(data.lang).resume.empty}</p>
 	</main>
 {/if}

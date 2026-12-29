@@ -1,9 +1,8 @@
 <script lang="ts">
+	import { Notice, TextField } from '@msvens/mellow-ui';
 	import { enhance } from '$app/forms';
-	import FormMessage from '$lib/components/admin/FormMessage.svelte';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
 	import SubmitButton from '$lib/components/admin/SubmitButton.svelte';
-	import TextField from '$lib/components/admin/TextField.svelte';
 
 	let { data, form } = $props();
 
@@ -37,7 +36,7 @@
 	}}
 >
 	{#if form && 'errors' in form}
-		<FormMessage text="Please fix the fields marked below." />
+		<Notice tone="error" live>Please fix the fields marked below.</Notice>
 	{/if}
 
 	<TextField
@@ -46,6 +45,6 @@
 		type="number"
 		value={v.attentionDays}
 		hint="Applications not yet applied for show up this many days before their deadline."
-		errors={errors.attentionDays}
+		error={errors.attentionDays?.join(' ')}
 	/>
 </form>

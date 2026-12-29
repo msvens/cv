@@ -1,10 +1,9 @@
 <script lang="ts">
+	import { Button, Card, Notice, TextField } from '@msvens/mellow-ui';
 	import { enhance } from '$app/forms';
 	import { attentionLabel, statusLabel } from '$lib/applications';
-	import FormMessage from '$lib/components/admin/FormMessage.svelte';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
 	import SubmitButton from '$lib/components/admin/SubmitButton.svelte';
-	import TextField from '$lib/components/admin/TextField.svelte';
 	import { formatIsoDay } from '$lib/dates';
 	import type { ApplicationData } from '$lib/types';
 
@@ -21,10 +20,10 @@
 	const empty = $derived(data.active.length === 0 && data.closed.length === 0);
 	const attentionById = $derived(new Map(data.attention.map((a) => [a.application.id, a])));
 	const tag = {
-		overdue: 'text-red-600 dark:text-red-400',
-		soon: 'text-amber-700 dark:text-amber-400'
+		overdue: 'text-danger-text',
+		soon: 'text-warning-text'
 	};
-	const heading = 'mb-2 text-sm font-medium text-neutral-500 uppercase';
+	const heading = 'mb-2 text-sm font-medium text-fg-muted uppercase';
 </script>
 
 <PageHeader title="Applications" />
@@ -33,38 +32,31 @@
 	<ul class="space-y-2">
 		{#each applications as a (a.id)}
 			{@const due = attentionById.get(a.id)}
-			<li class="rounded border border-neutral-200 p-4 dark:border-neutral-800">
-				<a
-					href="/admin/applications/{a.id}"
-					class="font-medium text-neutral-900 hover:underline dark:text-neutral-100"
+			<Card as="li">
+				<a href="/admin/applications/{a.id}" class="font-medium text-fg hover:underline"
 					>{a.company} · {a.role}</a
 				>
-				<div class="mt-1 text-xs text-neutral-500">
+				<div class="mt-1 text-xs text-fg-muted">
 					{#if due}<span class="{tag[due.kind]} font-medium">{attentionLabel(due)}</span> ·
 					{/if}{statusLabel(a.status)}{a.deadline
 						? ` · deadline ${formatIsoDay(a.deadline)}`
 						: ''}{a.appliedOn ? ` · applied ${formatIsoDay(a.appliedOn)}` : ''}
 				</div>
-			</li>
+			</Card>
 		{/each}
 	</ul>
 {/snippet}
 
 <div class="space-y-6">
 	{#if empty}
-		<p class="text-sm text-neutral-500">
+		<p class="text-sm text-fg-muted">
 			No applications yet. Add the first one with “New application” below.
 		</p>
 	{/if}
 
 	{#if data.attention.length}
-		<section
-			aria-labelledby="attention-heading"
-			class="rounded border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30"
-		>
-			<h2 id="attention-heading" class="mb-2 font-medium text-neutral-900 dark:text-neutral-100">
-				Needs attention
-			</h2>
+		<Notice tone="warning" role="region" aria-labelledby="attention-heading">
+			<h2 id="attention-heading" class="mb-2 font-medium text-fg">Needs attention</h2>
 			<ul class="space-y-1 text-sm">
 				{#each data.attention as due (due.application.id)}
 					<li>
@@ -75,7 +67,7 @@
 					</li>
 				{/each}
 			</ul>
-		</section>
+		</Notice>
 	{/if}
 
 	{#if data.active.length}
@@ -86,44 +78,45 @@
 	{/if}
 
 	{#if showNew || failed}
-		<form
-			method="POST"
-			action="?/create"
-			class="max-w-xl space-y-4 rounded border border-neutral-200 p-4 dark:border-neutral-800"
-			use:enhance={() => {
-				pending = true;
-				return async ({ update }) => {
-					await update();
-					pending = false;
-				};
-			}}
-		>
-			<h2 class="font-medium text-neutral-900 dark:text-neutral-100">New application</h2>
-			{#if failed}
-				<FormMessage text="Please fix the fields marked below." />
-			{/if}
-			<TextField
-				label="Company"
-				name="company"
-				value={failed?.company}
-				required
-				errors={errors.company}
-			/>
-			<TextField label="Role" name="role" value={failed?.role} required errors={errors.role} />
-			<div class="flex gap-2">
-				<SubmitButton {pending} label="Create" />
-				<button
-					type="button"
-					class="px-4 py-2 text-sm text-neutral-500 hover:text-neutral-700"
-					onclick={() => (showNew = false)}>Cancel</button
-				>
-			</div>
-		</form>
+		<Card class="max-w-xl">
+			<form
+				method="POST"
+				action="?/create"
+				class="space-y-4"
+				use:enhance={() => {
+					pending = true;
+					return async ({ update }) => {
+						await update();
+						pending = false;
+					};
+				}}
+			>
+				<h2 class="font-medium text-fg">New application</h2>
+				{#if failed}
+					<Notice tone="error" live>Please fix the fields marked below.</Notice>
+				{/if}
+				<TextField
+					label="Company"
+					name="company"
+					value={failed?.company}
+					required
+					error={errors.company?.join(' ')}
+				/>
+				<TextField
+					label="Role"
+					name="role"
+					value={failed?.role}
+					required
+					error={errors.role?.join(' ')}
+				/>
+				<div class="flex gap-2">
+					<SubmitButton {pending} label="Create" />
+					<Button variant="text" onclick={() => (showNew = false)}>Cancel</Button>
+				</div>
+			</form>
+		</Card>
 	{:else}
-		<button
-			class="rounded border border-neutral-300 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-			onclick={() => (showNew = true)}>+ New application</button
-		>
+		<Button variant="outlined" onclick={() => (showNew = true)}>+ New application</Button>
 	{/if}
 
 	{#if data.closed.length}
