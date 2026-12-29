@@ -97,7 +97,7 @@
 		{ label: '1. List', title: 'Numbered list', run: () => prefix('1. ') },
 		{ label: 'Link', title: 'Link', run: () => wrap('[', '](https://)', 'link text') }
 	];
-	const toolButton = 'rounded px-2 py-0.5 text-xs text-fg-muted hover:bg-line hover:text-fg';
+	const toolButton = 'rounded-field px-2 py-0.5 text-xs text-fg-muted hover:bg-line hover:text-fg';
 </script>
 
 <svelte:window
@@ -110,7 +110,7 @@
 	{#if label}<label for={id} class="mb-1 block text-xs text-fg-muted">{label}</label>{/if}
 	<div
 		class={[
-			'overflow-hidden rounded-(--ui-radius-field) border border-(--ui-field-border)',
+			'overflow-hidden rounded-field border border-(--ui-field-border)',
 			expanded && 'flex min-h-0 flex-1 flex-col'
 		]}
 	>
